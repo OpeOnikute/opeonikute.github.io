@@ -36,7 +36,7 @@ Checks on a machine's CPU, memory, disk metrics or kernel logs are a common way 
 
 #### 2. Specialised health checks
 
-This is more common with special machine types. For GPUs, NVIDIA has several GPU health signals that can indicate a critical failure:
+This is more common with special machine types. For GPUs, NVIDIA has several [GPU health signals that can indicate a critical failure](https://aws.amazon.com/blogs/containers/automatically-recover-from-gpu-failures-with-amazon-ecs-managed-instances/):
 
 | XID | Description |
 | --- | --- |
@@ -50,7 +50,11 @@ You'll still need a daemon that can check for any of these failure conditions, b
 
 #### 3. Evaluate real traffic
 
-This is not often spoken about, but is a powerful way to isolate a faulty machine. What better way to evaluate the health of a machine than by evaluating if it serves workloads well? You can define an [SLO](https://sre.google/sre-book/service-level-objectives/) for the amount of traffic that's allowed to fail on a machine. You then use the given error budget to determine when that machine has to be taken out for diagnostics. An example SLO is that 99% of requests a machine serves must succeed over a rolling 6 hours. This technique may have some false positives -- e.g. machines that suffer from some software/release error, but it's a great way to get ahead of issues you can't foresee. A bad release can make every machine fail at once, so you'll need guardrails like safety constraints that limit how many machines can be drained at the same time. I've written about how we use such constraints in [improving platform resilience at Cloudflare](https://blog.cloudflare.com/improving-platform-resilience-at-cloudflare/). It also makes your customers happier because what they care about is the success of their requests, not how a fault was isolated.
+This is not often spoken about, but is a powerful way to isolate a faulty machine. What better way to evaluate the health of a machine than checking if it serves workloads well? You can define an [SLO](https://sre.google/sre-book/service-level-objectives/) for the amount of traffic that's allowed to fail on a machine. You then use the given error budget to determine when that machine has to be taken out for diagnostics. An example SLO is that 99% of requests a machine serves must succeed over a rolling 6 hours. This technique may have some false positives. e.g. machines that suffer from some software/release error, but it's a great way to get ahead of issues you can't foresee. 
+
+A bad release can make every machine fail at once, so you'll need guardrails like safety constraints that limit how many machines can be drained at the same time. I've written about how we use such constraints in [improving platform resilience at Cloudflare](https://blog.cloudflare.com/improving-platform-resilience-at-cloudflare/). 
+
+An SLO-based approach also makes your customers happier because what they care about is the success of their requests, not how a fault was isolated.
 
 ![An error budget for fault detection](/media/fault-isolation-error-budget.png)
 
@@ -60,7 +64,7 @@ Fault detection can also be referred to as outlier detection, a.k.a. anomaly det
 
 ![Supervised and unsupervised fault detection](/media/fault-isolation-ml-detection.png)
 
-After deploying a model, you'll need a way to evaluate the quality of detection. For supervised models, watch for bias (underfitting) and variance (overfitting). For any model, I've gotten tons of value from measuring precision and recall against repair outcomes, i.e. whether the machines I flagged actually had faults.
+After deploying a model, you'll need a way to evaluate the quality of detection. For supervised models, watch for bias (underfitting) and variance (overfitting). I've also gotten tons of value from measuring precision and recall against repair outcomes, i.e. whether the machines flagged actually had faults.
 
 There are also deep learning techniques with neural networks that offer even more powerful detection. Your choice of ML technique will depend on your requirements, expertise, and manpower.
 
