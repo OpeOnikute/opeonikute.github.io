@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Techniques for fault isolation
+title: Techniques for isolating hardware issues in a fleet
 sub_title: How to find bad machines and take them out of production
 read_time: 4
 date: December 2026
