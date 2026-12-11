@@ -8,25 +8,25 @@ featured_image: https://opeonikute.dev/media/fault-isolation-workflow.png
 image-theme: no-image-styling
 ---
 
-I've been working on several ways to isolate faulty machines in production for close to 4 years as an [SRE](https://en.wikipedia.org/wiki/Site_reliability_engineering). This is not something you have to think about often when you’re running on a cloud platform, but I'm lucky enough to work for a cloud provider in a bare-metal environment. 
+I've been working on several ways to isolate faulty machines in production for close to 4 years as an [SRE](https://en.wikipedia.org/wiki/Site_reliability_engineering). This is not something you have to think about often when you’re working on reliability for services running on a cloud platform, but I'm lucky enough to work for a cloud provider in a bare-metal environment. 
 
-On a cloud platform, [AWS will detect faulty hardware and move or retire your instance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-retirement.html), and your likely-containerised cluster just sees the node go away. But when you're the provider, your reliability org is responsible for machine faults.
+On a cloud platform, [the provider will detect faulty hardware and move or retire your instance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-retirement.html), and your likely-containerised cluster just sees the node go away. But when you're the provider, your reliability org is responsible for machine faults.
 
 ### A basic isolation workflow
 
-This post is a collection of several techniques for taking bad machines out of production. The rest of the post will focus on detection, but you first need to understand the broader picture -- how fault isolation fits into a machine's lifecycle.
+How does fault isolation fit into a machine's lifecycle?
 
 ![Fault isolation workflow](/media/fault-isolation-workflow.png)
 
-The basic flow is to detect, isolate, diagnose and repair. To detect faults, you need good observability. You can't detect problems if there's no reliable signal that something is wrong. The detection itself can be done by a daemon that checks relevant signals and takes action if a machine has deviated from a given baseline expectation.
+The common flow is to detect, isolate, diagnose and repair. To detect faults, you need good observability. You can't detect problems if there's no reliable signal that something is wrong. A daemon can check relevant signals and take action if a machine has deviated from an expected baseline.
 
 After a fault is detected, the machine has to be isolated or drained to prevent any workload impact. The fault can then be diagnosed to determine what repair actions need to be taken. A machine with a bad disk can have the physical disk replaced, while another that's throttling CPU frequently may have a power problem in the datacenter.
 
 The quality of diagnostics has a direct impact on how quickly machines can be repaired and re-introduced to production. In large organisations, repair teams often have long backlogs of machines to repair. A machine that remains in a repair state for longer than it needs to wastes company resources.
 
-Now the basic flow is covered. Let's talk about some techniques I've learned to detect faults as an SRE.
-
 ### Techniques to detect hardware faults in production fleets
+
+Now let's talk about some techniques I've learned to detect faults as an SRE.
 
 #### 1. Abnormal health values
 
