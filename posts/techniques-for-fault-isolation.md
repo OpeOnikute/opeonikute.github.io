@@ -1,4 +1,13 @@
 
+---
+layout: post
+title: Techniques for fault isolation
+sub_title: How to find bad machines and take them out of production
+read_time: 4
+date: December 2026
+featured_image: https://opeonikute.dev/media/fault-isolation-workflow.png
+image-theme: no-image-styling
+---
 
 I've been working on several ways to isolate faulty machines in production for close to 4 years as an [SRE](https://en.wikipedia.org/wiki/Site_reliability_engineering). This is not something you have to think about often when you’re running on a cloud platform, but I'm lucky enough to work for a cloud provider in a bare-metal environment. 
 
